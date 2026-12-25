@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2P fintech product with legal logic — Angelina Masalova</title>
+<meta name="description" content="Designed from scratch a mobile P2P service for arranging and managing loans between individuals, from idea to launch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #101010;
+    --soft: #171717;
+    --card: #191919;
+    --ink: #f1f0ee;
+    --mut: #a7a5a1;
+    --acc: #f05a3f;
+    --acc-soft: rgba(240, 90, 63, 0.14);
+    --line: rgba(241, 240, 238, 0.18);
+    --line-soft: rgba(241, 240, 238, 0.1);
+    --wrap: 1200px;
+    --read: 760px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; overflow-x: clip; background: var(--paper); color: var(--ink); }
+  body {
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.68;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip;
+  }
+  html.menu-open, body.menu-open, body.lb-open { overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 32px; }
+  @media (max-width: 640px) { .wrap { padding: 0 20px; } }
+
+  /* ===== Scroll Progress ===== */
+  .scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: var(--acc);
+    transform-origin: left center;
+    transform: scaleX(0);
+    z-index: 200;
+    pointer-events: none;
+  }
+
+  /* ===== Header ===== */
+  header.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    background: rgba(16, 16, 16, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line-soft);
+    transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+  }
+  header.site-header.scrolled {
+    border-bottom-color: var(--line);
+    background: rgba(16, 16, 16, 0.96);
+  }
+  body.menu-open header.site-header {
+    background: #101010;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom-color: rgba(241, 240, 238, 0.14);
+    z-index: 10001;
+  }
+
+  .header-inner {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  @media (max-width: 640px) {
+    .header-inner { padding: 15px 20px; }
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .brand img {
+    width: 22px;
+    height: 22px;
+    filter: brightness(0) invert(1);
+    transition: transform 0.35s var(--ease);
+  }
+  .brand:hover img { transform: rotate(-10deg) scale(1.06); }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .site-nav a {
+    position: relative;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--mut);
+    padding: 4px 0;
+    transition: color 0.25s var(--ease);
+  }
+  .site-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--acc);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.35s var(--ease);
+  }
+  .site-nav a:hover,
+  .site-nav a.is-current { color: var(--ink); }
+  .site-nav a.is-current { color: var(--acc); }
+  .site-nav a:hover::after,
+  .site-nav a.is-current::after { transform: scaleX(1); }
+
+  .nav-toggle {
+    display: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: transparent;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    z-index: 10002;
+    transition: border-color 0.25s var(--ease);
+  }
+  .nav-toggle:hover { border-color: var(--ink); }
+  .nav-toggle span,
+  .nav-toggle span::before,
+  .nav-toggle span::after {
+    display: block;
+    width: 16px;
+    height: 1.5px;
+    background: var(--ink);
+    position: relative;
+    transition: transform 0.3s var(--ease), opacity 0.2s ease, top 0.3s var(--ease);
+  }
+  .nav-toggle span::before,
+  .nav-toggle span::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+  .nav-toggle span::before { top: -5px; }
+  .nav-toggle span::after { top: 5px; }
+  .nav-toggle.active span { background: transparent; }
+  .nav-toggle.active span::before { top: 0; transform: rotate(45deg); }
+  .nav-toggle.active span::after { top: 0; transform: rotate(-45deg); }
+
+  @media (max-width: 760px) {
+    .site-nav { display: none; }
+    .nav-toggle { display: inline-flex; }
+  }
+
+  /* ===== Mobile Fullscreen Menu (solid #101010 overlay outside <header>) ===== */
+  .mobile-menu {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 9999;
+    background: #101010;
+    background-color: #101010;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    padding: 96px 24px 48px;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-10px);
+    transition: opacity 0.32s var(--ease), visibility 0.32s var(--ease), transform 0.32s var(--ease);
+  }
+  .mobile-menu.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  .mobile-menu .mm-link {
+    font-size: clamp(28px, 8vw, 40px);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line-soft);
+    padding-bottom: 16px;
+    transition: color 0.25s var(--ease), padding-left 0.25s var(--ease);
+  }
+  .mobile-menu .mm-link.is-current,
+  .mobile-menu .mm-link:hover {
+    color: var(--acc);
+    padding-left: 8px;
+  }
+  .mm-contacts {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    font-size: 14px;
+    color: var(--mut);
+  }
+  .mm-contacts a:hover { color: var(--ink); }
+
+  .case-head { padding: 40px 0 0; }
+  .crumb-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px;
+    padding-bottom: 28px; margin-bottom: 36px; border-bottom: 1px solid var(--line-soft); font-size: 13px; color: var(--mut);
+  }
+  .crumb-back { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 500; transition: color 0.25s var(--ease), transform 0.25s var(--ease); }
+  .crumb-back:hover { color: var(--acc); transform: translateX(-3px); }
+  .crumb-meta { display: inline-flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; font-weight: 600; }
+  .crumb-meta::before { content: ''; width: 6px; height: 6px; background: var(--acc); border-radius: 50%; flex: 0 0 auto; }
+  h1.case-title { font-size: clamp(32px, 5vw, 62px); font-weight: 500; letter-spacing: -0.048em; line-height: 0.98; text-transform: uppercase; max-width: 19ch; margin-bottom: 24px; color: var(--ink); }
+  .case-lead { font-size: clamp(17px, 1.8vw, 21px); line-height: 1.5; color: var(--mut); max-width: 60ch; margin-bottom: 28px; letter-spacing: -0.015em; }
+  .case-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
+  .tag { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; padding: 5px 11px; border-radius: 2px; border: 1px solid var(--line); color: var(--mut); background: transparent; white-space: nowrap; }
+  .tag.is-acc, .tag.activity { border-color: rgba(240, 90, 63, 0.42); background: var(--acc-soft); color: var(--acc); }
+  .case-cover { position: relative; border-radius: 4px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--soft); border: 1px solid var(--line-soft); cursor: zoom-in; }
+  .case-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); }
+  .case-cover:hover img { transform: scale(1.02); }
+  .zoom-hint { position: absolute; right: 16px; bottom: 16px; padding: 6px 12px; border-radius: 2px; background: rgba(16, 16, 16, 0.82); border: 1px solid var(--line); font-size: 11.5px; font-weight: 600; letter-spacing: 0.03em; color: var(--ink); opacity: 0; transform: translateY(6px); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); pointer-events: none; }
+  .case-cover:hover .zoom-hint, .inline-img:hover .zoom-hint { opacity: 1; transform: translateY(0); }
+  .overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px 32px; margin: 40px 0 36px; padding: 28px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .overview.cols-2 { grid-template-columns: minmax(180px, 1fr) minmax(260px, 2fr); }
+  .overview.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 720px) { .overview, .overview.cols-3 { grid-template-columns: 1fr 1fr; } .overview.cols-2 { grid-template-columns: 1fr; } }
+  .overview div span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--acc); margin-bottom: 8px; }
+  .overview div b { display: block; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--ink); }
+  .contrib { background: var(--card); border: 1px solid var(--line-soft); border-top: 2px solid var(--acc); border-radius: 4px; padding: 40px; margin: 0 0 44px; }
+  @media (max-width: 720px) { .contrib { padding: 28px 22px; } }
+  .contrib-label { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--acc); margin-bottom: 14px; }
+  .contrib-label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); }
+  .contrib-title { font-size: clamp(20px, 2.4vw, 28px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.24; max-width: 48ch; color: var(--ink); margin-bottom: 28px; }
+  .contrib-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; counter-reset: contrib; }
+  @media (max-width: 720px) { .contrib-list { grid-template-columns: 1fr; } }
+  .contrib-list li { counter-increment: contrib; position: relative; padding: 20px 0 20px 42px; border-top: 1px solid var(--line-soft); }
+  .contrib-list li::before { content: counter(contrib, decimal-leading-zero); position: absolute; left: 0; top: 22px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--acc); }
+  .contrib-list b { display: block; font-size: 15.5px; font-weight: 600; color: var(--ink); margin-bottom: 5px; letter-spacing: -0.01em; }
+  .contrib-list span { display: block; font-size: 14px; line-height: 1.58; color: var(--mut); }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 20px 0 24px; border-bottom: 1px solid var(--line-soft); margin-bottom: 20px; counter-reset: toc; }
+  .toc a { counter-increment: toc; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--mut); transition: color 0.25s var(--ease); }
+  .toc a::before { content: counter(toc, decimal-leading-zero); font-size: 11px; font-weight: 700; color: rgba(240, 90, 63, 0.72); }
+  .toc a:hover, .toc a.active { color: var(--ink); }
+  .toc a.active::before { color: var(--acc); }
+  article.case-body { padding: 12px 0 96px; counter-reset: section; }
+  article.case-body h2, article.case-body h3, article.case-body p, article.case-body ul, article.case-body ol, article.case-body blockquote { max-width: var(--read); }
+  article.case-body h2 { counter-increment: section; position: relative; padding-top: 24px; margin: 84px 0 20px; border-top: 1px solid var(--line-soft); font-size: clamp(24px, 3vw, 34px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.16; color: var(--ink); scroll-margin-top: 96px; }
+  article.case-body h2::before { content: counter(section, decimal-leading-zero); display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--acc); margin-bottom: 10px; }
+  article.case-body h2:first-child { margin-top: 36px; border-top: 0; padding-top: 0; }
+  article.case-body h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin: 36px 0 12px; color: var(--ink); }
+  article.case-body p { font-size: 16.5px; line-height: 1.72; color: #d6d4cf; margin-bottom: 20px; }
+  article.case-body ul, article.case-body ol { margin: 0 0 24px 0; padding-left: 20px; color: #d6d4cf; font-size: 16px; line-height: 1.68; }
+  article.case-body li { margin-bottom: 10px; padding-left: 4px; }
+  article.case-body li::marker { color: var(--acc); }
+  article.case-body blockquote { margin: 32px 0; padding: 4px 0 4px 20px; border-left: 2px solid var(--acc); color: var(--ink); font-size: 18px; line-height: 1.55; }
+  .inline-img { position: relative; margin: 32px 0 44px; border-radius: 4px; overflow: hidden; background: var(--soft); border: 1px solid var(--line-soft); cursor: zoom-in; }
+  .inline-img img { width: 100%; height: auto; transition: transform 0.65s var(--ease); }
+  .inline-img:hover img { transform: scale(1.012); }
+  .carousel { position: relative; margin: 32px 0 44px; border-radius: 4px; overflow: hidden; background: var(--soft); border: 1px solid var(--line-soft); }
+  .car-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .car-track::-webkit-scrollbar { display: none; }
+  .car-slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center; cursor: zoom-in; }
+  .car-slide img { width: 100%; height: auto; display: block; }
+  .car-counter { position: absolute; top: 14px; right: 14px; z-index: 3; padding: 4px 10px; border-radius: 2px; background: rgba(16, 16, 16, 0.8); border: 1px solid var(--line); font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink); pointer-events: none; }
+  .car-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 40px; height: 40px; border-radius: 4px; border: 1px solid var(--line); background: rgba(16, 16, 16, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease); }
+  .car-btn svg { width: 18px; height: 18px; pointer-events: none; }
+  .car-btn.prev { left: 14px; }
+  .car-btn.next { right: 14px; }
+  .car-btn:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .car-btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .car-dots { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 3; display: flex; justify-content: center; gap: 8px; }
+  .car-dot { width: 8px; height: 8px; border-radius: 999px; border: 0; padding: 0; background: rgba(241, 240, 238, 0.42); cursor: pointer; transition: width 0.25s var(--ease), background 0.25s var(--ease); }
+  .car-dot.active { width: 24px; background: var(--acc); }
+  @media (max-width: 640px) { .car-btn { width: 34px; height: 34px; } .car-btn.prev { left: 8px; } .car-btn.next { right: 8px; } article.case-body h2 { margin-top: 64px; } }
+  .img-fallback { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 280px; background: var(--soft); color: var(--mut); font-size: 13px; font-weight: 500; border: 1px dashed var(--line); }
+  .lightbox { position: fixed; inset: 0; z-index: 11000; background: rgba(10, 10, 10, 0.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 64px 72px; opacity: 0; visibility: hidden; transition: opacity 0.28s var(--ease), visibility 0.28s var(--ease); }
+  .lightbox.open { opacity: 1; visibility: visible; }
+  .lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 2px; border: 1px solid var(--line-soft); background: var(--paper); }
+  .lb-close, .lb-nav { position: absolute; width: 44px; height: 44px; border-radius: 4px; border: 1px solid var(--line); background: rgba(16, 16, 16, 0.85); color: var(--ink); display: grid; place-items: center; cursor: pointer; font-size: 20px; line-height: 1; transition: background 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease); }
+  .lb-close:hover, .lb-nav:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .lb-close { top: 20px; right: 20px; }
+  .lb-prev { left: 20px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 20px; top: 50%; transform: translateY(-50%); }
+  .lb-counter { position: absolute; top: 28px; left: 24px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--mut); }
+  @media (max-width: 720px) { .lightbox { padding: 72px 16px; } .lb-prev { left: 12px; top: auto; bottom: 20px; transform: none; } .lb-next { right: 12px; top: auto; bottom: 20px; transform: none; } }
+  .case-footer { background: var(--soft); border-top: 1px solid var(--line-soft); padding: 84px 0 96px; }
+  .see-also-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 36px; }
+  .see-also-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--acc); margin-bottom: 8px; }
+  .see-also-head h2 { font-size: clamp(26px, 3.4vw, 40px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; text-transform: uppercase; color: var(--ink); }
+  .rel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 760px) { .rel-grid { grid-template-columns: 1fr; } }
+  .rel-card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line-soft); border-radius: 4px; overflow: hidden; transition: transform 0.4s var(--ease), border-color 0.3s var(--ease); }
+  .rel-card:hover { transform: translateY(-4px); border-color: var(--acc); }
+  .rel-tab { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--line-soft); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); }
+  .rel-tab .rel-arrow { color: var(--acc); font-size: 14px; transition: transform 0.3s var(--ease); }
+  .rel-card:hover .rel-tab .rel-arrow { transform: translate(3px, -3px); }
+  .rel-cover { aspect-ratio: 16 / 10; overflow: hidden; background: var(--paper); }
+  .rel-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+  .rel-card:hover .rel-cover img { transform: scale(1.04); }
+  .rel-body { padding: 22px 22px 26px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .rel-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rel-tags .tag { font-size: 11px; padding: 4px 9px; }
+  .rel-body h3 { font-size: clamp(18px, 2vw, 22px); font-weight: 500; letter-spacing: -0.025em; line-height: 1.25; color: var(--ink); transition: color 0.25s var(--ease); }
+  .rel-card:hover .rel-body h3 { color: var(--acc); }
+
+  /* ===== Inverted Light Footer ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 24px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    background: transparent;
+    cursor: pointer;
+    transition: transform 0.3s var(--ease), background 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--acc);
+    background: var(--acc);
+    color: #fff;
+  }
+  .btn-light-primary {
+    background: #101010;
+    border-color: #101010;
+    color: #f1f0ee;
+  }
+  .btn-light-primary:hover {
+    background: var(--acc);
+    border-color: var(--acc);
+    color: #fff;
+  }
+  .btn-light-ghost {
+    background: transparent;
+    border-color: rgba(16, 16, 16, 0.24);
+    color: #101010;
+  }
+  .btn-light-ghost:hover {
+    background: var(--acc);
+    border-color: var(--acc);
+    color: #fff;
+  }
+
+  footer.end {
+    position: relative;
+    z-index: 1;
+    background: #f1f0ee;
+    color: #101010;
+    padding: 104px 0 40px;
+  }
+  footer.end .w {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  @media (max-width: 640px) {
+    footer.end { padding: 80px 0 32px; }
+    footer.end .w { padding: 0 20px; }
+  }
+  footer.end h2 {
+    font-size: clamp(32px, 5vw, 58px);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: #101010;
+    margin-bottom: 18px;
+  }
+  footer.end p {
+    font-size: 17px;
+    line-height: 1.55;
+    color: #5e5b57;
+    max-width: 48ch;
+    margin-bottom: 32px;
+  }
+  footer.end .btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 84px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(16, 16, 16, 0.14);
+    font-size: 13.5px;
+    color: #68645f;
+  }
+  .foot-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .link-hover-dark {
+    position: relative;
+    color: #101010;
+    font-weight: 600;
+    transition: color 0.25s var(--ease);
+  }
+  .link-hover-dark::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    background: var(--acc);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.3s var(--ease);
+  }
+  .link-hover-dark:hover { color: var(--acc); }
+  .link-hover-dark:hover::after { transform: scaleX(1); }
+
+  .hero-enter { opacity: 0; transform: translateY(18px); animation: heroIn 0.8s var(--ease) forwards; }
+  .hero-enter.d1 { animation-delay: 0.06s; }
+  .hero-enter.d2 { animation-delay: 0.14s; }
+  .hero-enter.d3 { animation-delay: 0.22s; }
+  .hero-enter.d4 { animation-delay: 0.3s; }
+  @keyframes heroIn { to { opacity: 1; transform: translateY(0); } }
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+  .reveal.is-visible { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .hero-enter, .reveal { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<header class="site-header" id="nav">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <img src="../files/logo.svg" alt="" width="22" height="22">
+      <span>Angelina Masalova</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="../cases.html" class="is-current">Cases</a>
+      <a href="../about.html">About</a>
+      <a href="../files/Angelina_Masalova_CV.pdf" download>Download CV</a>
+    </nav>
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <a class="mm-link is-current" href="../cases.html">Cases</a>
+  <a class="mm-link" href="../about.html">About</a>
+  <a class="mm-link" href="../files/Angelina_Masalova_CV.pdf" download>Download CV</a>
+  <div class="mm-contacts">
+    <a href="https://t.me/uxuiangelina">Telegram ↗</a>
+    <a href="mailto:uxuiangelina@yandex.ru">uxuiangelina@yandex.ru</a>
+    <a href="https://wa.me/79996941608">WhatsApp ↗</a>
+  </div>
+</div>
+<main id="app"></main>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <span class="lb-counter" id="lbCounter">1 / 1</span>
+  <button type="button" class="lb-close" id="lbClose" aria-label="Close">×</button>
+  <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous image">‹</button>
+  <img id="lbImg" src="" alt="">
+  <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Next image">›</button>
+</div>
+<footer class="end">
+  <div class="w">
+    <h2>Shall we discuss your project?</h2>
+    <p>I reply within a couple of hours. Open to full-time, contract and one-off projects.</p>
+    <div class="btns">
+      <a class="btn btn-light-primary" href="https://t.me/uxuiangelina">Message on Telegram</a>
+      <a class="btn btn-light-ghost" href="mailto:uxuiangelina@yandex.ru">Email me</a>
+    </div>
+    <div class="foot">
+      <span>© 2026 Angelina Masalova</span>
+      <div class="foot-links">
+        <a class="link-hover-dark" href="https://t.me/uxuiangelina">Telegram ↗</a>
+        <a class="link-hover-dark" href="https://wa.me/79996941608">WhatsApp ↗</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script>
+const IMG_ROOT = '../images/';
+let IMG_DIR = '';
+function setImgDir(d){ IMG_DIR = d ? d + '/' : ''; }
+function img(name){
+  if (name.indexOf('http') === 0) return name;
+  return IMG_ROOT + (name.indexOf('/') > -1 ? '' : IMG_DIR) + name;
+}
+function handleImgError(el){
+  var parent = el.parentNode;
+  if (!parent || parent.querySelector('.img-fallback')) return;
+  el.style.display = 'none';
+  var fb = document.createElement('div');
+  fb.className = 'img-fallback';
+  fb.textContent = 'Image coming soon';
+  parent.appendChild(fb);
+}
+function imgs(){
+  var names = Array.prototype.slice.call(arguments);
+  if (names.length === 1) {
+    var src = img(names[0]);
+    return '<div class="inline-img reveal" data-zoom="' + src + '">' +
+      '<img src="' + src + '" alt="" loading="lazy" onerror="handleImgError(this)">' +
+      '<span class="zoom-hint">Open ↗</span></div>';
+  }
+  return '<div class="carousel reveal">' +
+    '<span class="car-counter">1 / ' + names.length + '</span>' +
+    '<div class="car-track">' +
+      names.map(function(n){
+        var s = img(n);
+        return '<div class="car-slide" data-zoom="' + s + '"><img src="' + s + '" alt="" loading="lazy" onerror="handleImgError(this)"></div>';
+      }).join('') +
+    '</div>' +
+    '<button type="button" class="car-btn prev" data-dir="-1" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>' +
+    '<button type="button" class="car-btn next" data-dir="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' +
+    '<div class="car-dots">' +
+      names.map(function(n, i){
+        return '<button type="button" class="car-dot' + (i === 0 ? ' active' : '') + '" data-i="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>';
+      }).join('') +
+    '</div></div>';
+}
+(function(){
+  function jump(t, pos){ if (!t.clientWidth) return; var b = t.style.scrollBehavior; t.style.scrollBehavior = 'auto'; t.scrollLeft = pos * t.clientWidth; t.style.scrollBehavior = b; }
+  function pos(t){ return t.clientWidth ? Math.round(t.scrollLeft / t.clientWidth) : 1; }
+  function setup(car){
+    if (car.dataset.ready) return;
+    var t = car.querySelector('.car-track'), n = t.children.length;
+    if (n < 2) return;
+    var head = t.children[n - 1].cloneNode(true), tail = t.children[0].cloneNode(true);
+    [head, tail].forEach(function(c){ c.setAttribute('aria-hidden', 'true'); c.dataset.clone = '1'; var im = c.querySelector('img'); if (im) im.removeAttribute('loading'); });
+    t.insertBefore(head, t.firstChild);
+    t.appendChild(tail);
+    car.dataset.ready = '1'; car.dataset.n = n; car.dataset.i = 0; jump(t, 1);
+  }
+  function realIndex(car, p){ var n = +car.dataset.n; return ((p - 1) % n + n) % n; }
+  function paint(car){
+    var t = car.querySelector('.car-track'), n = +car.dataset.n, i = realIndex(car, pos(t));
+    car.dataset.i = i;
+    car.querySelectorAll('.car-dot').forEach(function(d, k){ d.classList.toggle('active', k === i); });
+    var cnt = car.querySelector('.car-counter'); if (cnt) cnt.textContent = (i + 1) + ' / ' + n;
+  }
+  function settle(car){ var t = car.querySelector('.car-track'), n = +car.dataset.n, p = pos(t); if (p === 0) jump(t, n); else if (p === n + 1) jump(t, 1); paint(car); }
+  function go(car, p){ var t = car.querySelector('.car-track'), n = +car.dataset.n; if (!t.clientWidth) return; settle(car); p = Math.max(0, Math.min(n + 1, p)); t.scrollTo({ left: p * t.clientWidth, behavior: 'smooth' }); }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.car-btn, .car-dot'); if (!b) return;
+    e.stopPropagation();
+    var car = b.closest('.carousel'); setup(car); var t = car.querySelector('.car-track');
+    if (b.classList.contains('car-dot')) go(car, +b.dataset.i + 1); else go(car, pos(t) + (+b.dataset.dir));
+  });
+  var timers = new WeakMap();
+  document.addEventListener('scroll', function(e){
+    var t = e.target; if (!t.classList || !t.classList.contains('car-track')) return;
+    var car = t.parentNode; if (!car.dataset.ready) return;
+    paint(car); clearTimeout(timers.get(car)); timers.set(car, setTimeout(function(){ settle(car); }, 90));
+  }, true);
+  window.addEventListener('resize', function(){
+    document.querySelectorAll('.carousel[data-ready]').forEach(function(car){ jump(car.querySelector('.car-track'), (+car.dataset.i) + 1); });
+  });
+  window.initCarousels = function(){ document.querySelectorAll('.carousel').forEach(setup); };
+})();
+
+// ============ THIS CASE (all page content) ============
+setImgDir('fintech'); // images in the text are taken from images/fintech/
+const CASE = {
+    slug: 'fintech',
+    title: 'P2P fintech product with legal logic',
+    lead: 'Designed from scratch a mobile P2P service for arranging and managing loans between individuals, from idea to launch.',
+    tags: [['Fintech','industry'], ['LegalTech','industry'], ['P2P','product'], ['Mobile App','product'], ['Product Design','activity'], ['Product design','activity']],
+    product: ['iOS app','Android app'], activity: 'Product design', stage: 'From scratch', industry: ['Fintech','LegalTech'],
+    meta: [
+      { label: 'Project format', value: 'Product' },
+      { label: 'My role', value: 'UX/UI Designer' },
+      { label: 'Team', value: 'PM, Backend, Lawyers' },
+      { label: 'Platform', value: 'iOS, Android' }
+    ],
+    cover: 'fintech/fintech1.jpg',
+    tools: ['Figma','FigJam','ChatGPT','Figma AI','Miro'],
+    contribution: {
+      label: 'My contribution',
+      title: 'Turned a financial and legal model into a clear deal interface',
+      items: [
+        ['State model', 'Deal statuses set the information and actions available at each stage.'],
+        ['Own identification', 'Without a government ID system, I designed verification: passport, face, checks and moderation.'],
+        ['Honest money transfer', 'The interface shows only what the system can actually record.'],
+        ['From idea to UI system', 'Architecture, prototypes, error handling and a product design system.']
+      ]
+    },
+
+    body: `
+      <h2>Context</h2>
+      <p>A mobile service for loans between individuals that records the deal terms, verifies participants’ identities and tracks obligations after the money is transferred.</p>
+      <p>The product was built from scratch: there was no ready interface, established structure or existing UX to simply improve.</p>
+      <p>After product analytics, my task was to turn the resulting model into a clear digital system: define the product architecture, main user flows, entity states and interface.</p>
+
+     
+      <h2>Prototyping</h2>
+      <p>During prototyping I checked how the product model works in real user scenarios. It was important that a user could complete the whole loan process and that the system responded correctly to changes in the deal state.</p>
+      <p>First I worked out the structure and order of actions, then checked screen transitions and alternative flows. I paid special attention to cases that need extra confirmation, an action from the other party or user intervention after an error.</p>
+      <p>This let me test not just individual screens but the integrity of the product: whether the conditions for moving on are clear, whether there is enough information to decide, and whether the user always knows what is happening with the deal.</p>
+      ${imgs('fintech2.jpg')}
+
+      <h2>Verification</h2>
+      <p>Before creating a deal, the user goes through identification.</p>
+      <p>The product had no government identification system, so I designed its own flow with a passport check, face confirmation, additional checks and manual moderation.</p>
+      <p>The UX task was not only to collect data but to keep the user aware of the verification status. The interface had to explain that data was sent, the check was in progress, an extra action was needed or verification was complete.</p>
+      ${imgs('fintech3.jpg','fintech4.jpg')}
+
+      <h2>Creating and agreeing a deal</h2>
+      <p>I split loan creation into sequential steps instead of one long form.</p>
+      <p>The user enters the participants, amount, term and conditions. The system then produces a single view of the future deal that the other party can review.</p>
+      <p>I separated deal creation, agreement on terms, contract signing and confirmation of the money transfer into independent stages. This prevents a created deal from being seen as a binding obligation while required actions are still pending.</p>
+      ${imgs('fintech5.jpg','fintech6.jpg')}
+
+      <h2>Loan details page</h2>
+      <p>Inside a deal I gathered everything needed to work with a specific obligation: participants, terms, documents, payments, event history and current status.</p>
+      <p>It was important to tie the data to the current deal state. The user should understand what has happened, what actions are open to each party and what to do next.</p>
+      <p>The details page became the main touchpoint for the deal throughout its life cycle, from agreeing terms to full repayment or a claim. Users don’t need to look for related documents, terms and confirmations in different sections of the app.</p>
+      ${imgs('fintech8.jpg')}
+
+      <h2>Money transfer</h2>
+      <p>One of the hardest scenarios was recording the transfer of funds.</p>
+      <p>The platform did not hold money or have direct access to the bank operation, so the system could not determine on its own that a transfer had happened.</p>
+      <p>I designed the transfer as a separate deal event that each party confirms. The user could also attach proof of the transfer, and the event was saved in the deal history.</p>
+      <p>So the interface did not imitate control over the bank operation that the product did not have, but honestly showed what the system could actually record.</p>
+      ${imgs('fintech10.jpg')}
+
+      <h2>Fulfilling the obligation</h2>
+      <p>Once a deal is active, the user moves from arranging the loan to fulfilling obligations.</p>
+      <p>The interface shows the amount owed, payments, operation history, balance and current status. This helps assess the loan and understand what needs to be done now.</p>
+      <p>A partial repayment does not close the deal but changes the remaining amount. When a payment is overdue, the interface offers other actions: a notification, recording the event, a reminder and moving on to the claim flow.</p>
+       ${imgs('fintech12.jpg')}
+
+      <h2>Claim flow</h2>
+      <p>If the obligation is not met on time, the user can start preparing a claim.</p>
+      <p>I linked this flow to the history of the existing deal. The user doesn’t need to gather terms, documents and confirmations again: everything is already in the context of the obligation.</p>
+      <p>This makes a claim a continuation of the deal life cycle rather than a separate app feature.</p>
+      <p>I also added a separate Claims section as an extra entry point for such situations. The user can turn to the claim flow without losing the link to the original obligation and its history.</p>
+       ${imgs('fintech14.jpg')}
+
+      <h2>Notifications</h2>
+      <p>Notifications help track events that need attention: a status change, the other party’s actions, a required confirmation, an approaching payment date or an overdue payment.</p>
+      <p>I treated notifications as an extension of the product logic, not just a list of messages. Their job is to explain what happened, which deal it concerns and what the user needs to do.</p>
+      <p>This helps users return to the right flow faster and lowers the risk of missing an important step.</p>
+       ${imgs('fintech15.jpg')}
+       
+       <h2>User profile</h2>
+      <p>The profile brings together the user’s personal data and information about their participation in the product.</p>
+      <p>I considered the link between profile and verification: data used to confirm identity must match the information needed to arrange a loan.</p>
+      <p>It was also important to separate managing personal data from working with specific deals, so users can access their information without mixing it with managing obligations.</p>
+       ${imgs('fintech20.jpg')}
+      
+      <h2>Navigation and additional sections</h2>
+      <p>Besides the main loan flows, I added a separate menu for functions not directly related to creating or fulfilling a deal.</p>
+      <p>It includes claims, a knowledge base, information about the service, settings and legal information. This separates work with obligations from reference materials, app settings and platform documents.</p>
+      <p>The knowledge base gives reference information on how the service works and what to do in various situations, so users can resolve a question and return to the main flow without mixing explanations with loan operations.</p>
+      <p>The About us section describes the project itself. In a financial product this is an extra way to understand what service you are dealing with.</p>
+      <p>Settings combine app parameters and user preferences, separating service management from actions that affect obligations.</p>
+      <p>Legal information is a standalone section, so users can find documents and platform terms outside the deal flow. It also separates the rules of the service from documents for a specific loan.</p>
+       ${imgs('fintech21.jpg','fintech22.jpg')}
+      
+      <h2>Design system</h2>
+      <p>Once the UX architecture was stable, I built the product’s UI system.</p>
+      <p>It is based on components, tokens and states tied to the product model. For example, the active, overdue and closed statuses define not only how elements look but also which actions are available.</p>
+      <p>This kept the interface consistent across sections and product states displayed uniformly.</p>
+            ${imgs('fintech23.jpg')}
+
+      <h2>Result</h2>
+      <p>The result is a unified mobile UX/UI system for the full life cycle of a P2P loan.</p>
+      <p>I designed the product architecture, MVP flows, state model, user identification, deal creation and agreement, money transfer, repayment, overdue handling and the claim flow. I also worked on the loan details page, profile, notifications, error handling and supporting sections, and created interactive prototypes and the UI system.</p>
+      <p>The main result is a coherent link between product logic and interface. Each deal state defines what the user sees, which actions are available and how the system responds. This turned a complex financial and legal model into a clear flow where people can follow the deal and understand what is happening with their obligations.</p>
+    `
+};
+
+// ============ “SEE ALSO”: two cards of other cases (cover in folder/file format) ============
+const RELATED = [
+  {
+    slug: "zebra",
+    title: "Logistics app for Zebra handhelds",
+    cover: "zebra/zebra1.jpg",
+    product: ["Android app"],
+    activity: "UX/UI Design",
+    industry: ["Logistics", "E-commerce", "B2B"]
+  },
+  {
+    slug: "construct",
+    title: "Construction machinery online store: catalog, configurator and user account",
+    cover: "construct/construct1.jpg",
+    product: ["Website"],
+    activity: "UX/UI Design",
+    industry: ["B2B"]
+  }
+];
+
+function joinMeta(val){ return Array.isArray(val) ? val.join(', ') : (val || ''); }
+function render(){
+  document.title = CASE.title.replace(/&nbsp;/g, ' ') + ' — Angelina Masalova';
+  var tagsHtml = CASE.tags.map(function(t){
+    var cls = (t[1] === 'activity' || t[1] === 't2') ? 'tag is-acc' : 'tag';
+    return '<span class="' + cls + '">' + t[0] + '</span>';
+  }).join('');
+  var metaCols = CASE.meta.length === 2 ? 'overview cols-2 reveal' : (CASE.meta.length === 3 ? 'overview cols-3 reveal' : 'overview reveal');
+  var overviewHtml = CASE.meta.map(function(m){ return '<div><span>' + m.label + '</span><b>' + m.value + '</b></div>'; }).join('');
+  var C = CASE.contribution;
+  var contribHtml = C ? (
+    '<section class="contrib reveal">' +
+      '<div class="contrib-label">' + (C.label || 'My contribution') + '</div>' +
+      '<div class="contrib-title">' + C.title + '</div>' +
+      '<ul class="contrib-list">' + C.items.map(function(i){ return '<li><b>' + i[0] + '</b><span>' + i[1] + '</span></li>'; }).join('') + '</ul>' +
+    '</section>'
+  ) : '';
+  var crumbParts = [joinMeta(CASE.stage), joinMeta(CASE.industry)].filter(Boolean);
+  var coverSrc = img(CASE.cover);
+  document.getElementById('app').innerHTML =
+    '<header class="case-head"><div class="wrap">' +
+      '<div class="crumb-bar hero-enter">' +
+        '<a class="crumb-back" href="../cases.html">← All cases</a>' +
+        (crumbParts.length ? '<span class="crumb-meta">' + crumbParts.join(' · ') + '</span>' : '') +
+      '</div>' +
+      '<h1 class="case-title hero-enter d1">' + CASE.title + '</h1>' +
+      '<p class="case-lead hero-enter d2">' + CASE.lead + '</p>' +
+      '<div class="case-tags hero-enter d3">' + tagsHtml + '</div>' +
+      '<div class="case-cover hero-enter d4" data-zoom="' + coverSrc + '">' +
+        '<img src="' + coverSrc + '" alt="' + CASE.title.replace(/&nbsp;/g, ' ') + '" onerror="handleImgError(this)">' +
+        '<span class="zoom-hint">Open ↗</span></div>' +
+      '<div class="' + metaCols + '">' + overviewHtml + '</div>' +
+      contribHtml +
+      '<nav class="toc reveal" id="caseToc" aria-label="Case sections" hidden></nav>' +
+    '</div></header>' +
+    '<article class="case-body" id="caseBody"><div class="wrap">' + CASE.body + '</div></article>' +
+    '<section class="case-footer"><div class="wrap">' +
+      '<div class="see-also-head reveal"><div><div class="see-also-eyebrow">Other projects</div><h2>See also</h2></div><a href="../cases.html" class="btn">All cases →</a></div>' +
+      '<div class="rel-grid">' +
+        RELATED.map(function(c, idx){
+          var num = String(idx + 1).padStart(2, '0');
+          var rCover = img(c.cover);
+          return '<a class="rel-card reveal" href="' + c.slug + '.html">' +
+            '<div class="rel-tab"><span>' + num + '</span><span class="rel-arrow">↗</span></div>' +
+            '<div class="rel-cover"><img src="' + rCover + '" alt="' + c.title.replace(/&nbsp;/g, ' ') + '" loading="lazy" onerror="handleImgError(this)"></div>' +
+            '<div class="rel-body">' +
+              '<div class="rel-tags">' +
+                (Array.isArray(c.product) ? c.product : [c.product]).map(function(p){ return '<span class="tag">' + p + '</span>'; }).join('') +
+                '<span class="tag is-acc">' + c.activity + '</span>' +
+                (Array.isArray(c.industry) ? c.industry : [c.industry]).map(function(i){ return '<span class="tag">' + i + '</span>'; }).join('') +
+              '</div><h3>' + c.title + '</h3></div></a>';
+        }).join('') +
+      '</div></div></section>';
+}
+function initTOC(){
+  var body = document.getElementById('caseBody'), toc = document.getElementById('caseToc');
+  if (!body || !toc) return;
+  var headings = Array.prototype.slice.call(body.querySelectorAll('h2'));
+  if (headings.length < 3) return;
+  var links = headings.map(function(h, idx){
+    if (!h.id) h.id = 'sec-' + (idx + 1);
+    var a = document.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent.trim(); toc.appendChild(a); return a;
+  });
+  toc.hidden = false;
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) {
+          var idx = headings.indexOf(entry.target);
+          links.forEach(function(l, k){ l.classList.toggle('active', k === idx); });
+        }
+      });
+    }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+    headings.forEach(function(h){ io.observe(h); });
+  }
+}
+function initReveals(){
+  var nodes = document.querySelectorAll('.reveal, article.case-body h2, article.case-body p, article.case-body ul, article.case-body ol, article.case-body blockquote');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    nodes.forEach(function(el){ el.classList.add('is-visible'); }); return;
+  }
+  nodes.forEach(function(el){ el.classList.add('reveal'); });
+  var io = new IntersectionObserver(function(entries, obs){
+    entries.forEach(function(entry){ if (entry.isIntersecting) { entry.target.classList.add('is-visible'); obs.unobserve(entry.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  nodes.forEach(function(el){ io.observe(el); });
+}
+function initLightbox(){
+  var lb = document.getElementById('lightbox'), lbImg = document.getElementById('lbImg'), lbCounter = document.getElementById('lbCounter');
+  var btnClose = document.getElementById('lbClose'), btnPrev = document.getElementById('lbPrev'), btnNext = document.getElementById('lbNext');
+  var items = [], current = 0;
+  function collect(){
+    var seen = new Set(); items = [];
+    document.querySelectorAll('[data-zoom]').forEach(function(el){
+      if (el.dataset.clone === '1') return;
+      var src = el.dataset.zoom; if (!src || seen.has(src)) return;
+      seen.add(src); items.push(src);
+    });
+  }
+  function show(idx){
+    if (!items.length) return;
+    current = (idx + items.length) % items.length;
+    lbImg.src = items[current]; lbCounter.textContent = (current + 1) + ' / ' + items.length;
+    var single = items.length < 2; btnPrev.style.display = single ? 'none' : ''; btnNext.style.display = single ? 'none' : '';
+  }
+  function open(src){ collect(); var idx = items.indexOf(src); show(idx > -1 ? idx : 0); lb.classList.add('open'); document.body.classList.add('lb-open'); }
+  function close(){ lb.classList.remove('open'); document.body.classList.remove('lb-open'); }
+  document.addEventListener('click', function(e){
+    if (e.target.closest('.car-btn, .car-dot')) return;
+    var trigger = e.target.closest('[data-zoom]'); if (!trigger || trigger.querySelector('.img-fallback')) return;
+    open(trigger.dataset.zoom);
+  });
+  btnClose.addEventListener('click', close);
+  btnPrev.addEventListener('click', function(){ show(current - 1); });
+  btnNext.addEventListener('click', function(){ show(current + 1); });
+  lb.addEventListener('click', function(e){ if (e.target === lb) close(); });
+  document.addEventListener('keydown', function(e){
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(current - 1); else if (e.key === 'ArrowRight') show(current + 1);
+  });
+}
+render(); initCarousels(); initTOC(); initReveals(); initLightbox();
+
+// Header scroll state & progress bar
+(function(){
+  var navEl = document.getElementById('nav');
+  var bar = document.getElementById('scrollProgress');
+  function update(){
+    var y = window.scrollY;
+    if (navEl) navEl.classList.toggle('scrolled', y > 24);
+    if (bar) {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var p = h > 0 ? Math.min(1, Math.max(0, y / h)) : 0;
+      bar.style.transform = 'scaleX(' + p + ')';
+    }
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+
+// Mobile menu (solid full-screen overlay, locks html & body scroll)
+(function(){
+  var navToggle = document.getElementById('navToggle');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (!navToggle || !mobileMenu) return;
+  function setOpen(isOpen){
+    mobileMenu.classList.toggle('open', isOpen);
+    mobileMenu.setAttribute('aria-hidden', String(!isOpen));
+    navToggle.classList.toggle('active', isOpen);
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+    document.body.classList.toggle('menu-open', isOpen);
+    document.documentElement.classList.toggle('menu-open', isOpen);
+  }
+  navToggle.addEventListener('click', function(){
+    setOpen(!mobileMenu.classList.contains('open'));
+  });
+  mobileMenu.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ setOpen(false); }); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setOpen(false); });
+  window.addEventListener('resize', function(){ if (window.innerWidth > 760) setOpen(false); });
+})();
+
+</script>
+</body>
+</html>
