@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404: Page not found | Angelina Masalova</title>
+<meta name="description" content="Page not found. Go to the home page or open Angelina Masalova’s case catalog.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #101010; --soft: #171717; --card: #191919;
+    --ink: #f1f0ee; --mut: #a7a5a1; --acc: #f05a3f; --acc-soft: rgba(240, 90, 63, 0.14);
+    --line: rgba(241, 240, 238, 0.18); --line-soft: rgba(241, 240, 238, 0.1);
+    --wrap: 1200px; --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--paper); color: var(--ink); overflow-x: clip; }
+  body { font-family: 'Manrope', system-ui, -apple-system, sans-serif; background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.6; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  html.menu-open, body.menu-open { overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 32px; width: 100%; }
+  @media (max-width: 640px) { .wrap { padding: 0 20px; } }
+
+  .scroll-progress { position: fixed; top: 0; left: 0; width: 100%; height: 1.5px; background: var(--acc); transform-origin: left center; transform: scaleX(0); z-index: 200; pointer-events: none; }
+  header.site-header {
+    position: sticky; top: 0; z-index: 120;
+    background: rgba(16, 16, 16, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line-soft); transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+  }
+  header.site-header.scrolled { border-bottom-color: var(--line); background: rgba(16, 16, 16, 0.96); }
+  body.menu-open header.site-header {
+    background: #101010; backdrop-filter: none; -webkit-backdrop-filter: none;
+    border-bottom-color: rgba(241, 240, 238, 0.14); z-index: 10001;
+  }
+  .header-inner { max-width: var(--wrap); margin: 0 auto; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  @media (max-width: 640px) { .header-inner { padding: 15px 20px; } }
+  .brand { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+  .brand img { width: 22px; height: 22px; filter: brightness(0) invert(1); transition: transform 0.35s var(--ease); }
+  .brand:hover img { transform: rotate(-10deg) scale(1.06); }
+  .site-nav { display: flex; align-items: center; gap: 32px; }
+  .site-nav a { position: relative; font-size: 14px; font-weight: 500; color: var(--mut); padding: 4px 0; transition: color 0.25s var(--ease); }
+  .site-nav a::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--acc); transform: scaleX(0); transform-origin: left center; transition: transform 0.35s var(--ease); }
+  .site-nav a:hover, .site-nav a.is-current { color: var(--ink); }
+  .site-nav a.is-current { color: var(--acc); }
+  .site-nav a:hover::after, .site-nav a.is-current::after { transform: scaleX(1); }
+  .nav-toggle {
+    display: none; width: 40px; height: 40px; border-radius: 4px; border: 1px solid var(--line); background: transparent;
+    align-items: center; justify-content: center; cursor: pointer; position: relative; z-index: 10002; transition: border-color 0.25s var(--ease);
+  }
+  .nav-toggle:hover { border-color: var(--ink); }
+  .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after { display: block; width: 16px; height: 1.5px; background: var(--ink); position: relative; transition: transform 0.3s var(--ease), opacity 0.2s ease, top 0.3s var(--ease); }
+  .nav-toggle span::before, .nav-toggle span::after { content: ''; position: absolute; left: 0; }
+  .nav-toggle span::before { top: -5px; }
+  .nav-toggle span::after { top: 5px; }
+  .nav-toggle.active span { background: transparent; }
+  .nav-toggle.active span::before { top: 0; transform: rotate(45deg); }
+  .nav-toggle.active span::after { top: 0; transform: rotate(-45deg); }
+  @media (max-width: 760px) { .site-nav { display: none; } .nav-toggle { display: inline-flex; } }
+  .mobile-menu {
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0;
+    width: 100vw; height: 100vh; height: 100dvh; z-index: 9999;
+    background: #101010; background-color: #101010;
+    display: flex; flex-direction: column; justify-content: center; gap: 24px;
+    padding: 96px 24px 48px; overflow-y: auto;
+    opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-10px);
+    transition: opacity 0.32s var(--ease), visibility 0.32s var(--ease), transform 0.32s var(--ease);
+  }
+  .mobile-menu.open { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+  .mobile-menu .mm-link { font-size: clamp(28px, 8vw, 40px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.1; color: var(--ink); border-bottom: 1px solid var(--line-soft); padding-bottom: 16px; transition: color 0.25s var(--ease), padding-left 0.25s var(--ease); }
+  .mobile-menu .mm-link.is-current, .mobile-menu .mm-link:hover { color: var(--acc); padding-left: 8px; }
+  .mm-contacts { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: 14px; color: var(--mut); }
+  .mm-contacts a:hover { color: var(--ink); }
+
+  main { flex: 1; display: flex; align-items: center; padding: 56px 0 64px; }
+  .layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; }
+  @media (max-width: 860px) { main { padding: 40px 0 56px; } .layout { grid-template-columns: 1fr; gap: 44px; } }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--acc); margin-bottom: 20px; }
+  .eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); }
+  .code { font-size: clamp(104px, 17vw, 224px); font-weight: 500; letter-spacing: -0.065em; line-height: 0.88; color: var(--ink); margin-bottom: 26px; user-select: none; }
+  .code .acc { color: var(--acc); }
+  h1.title { font-size: clamp(28px, 3.6vw, 44px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.06; text-transform: uppercase; color: var(--ink); margin-bottom: 14px; }
+  .lead { color: var(--mut); font-size: clamp(16px, 1.5vw, 18px); line-height: 1.55; max-width: 44ch; margin-bottom: 36px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 26px; border-radius: 999px; font-size: 14px; font-weight: 600; border: 1px solid var(--line); color: var(--ink); background: transparent; transition: transform 0.3s var(--ease), background 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease); }
+  .btn:hover { transform: translateY(-2px); border-color: var(--acc); color: var(--acc); }
+  .btn-primary { background: var(--ink); border-color: var(--ink); color: #101010; }
+  .btn-primary:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .figure { position: relative; display: flex; justify-content: flex-end; }
+  @media (max-width: 860px) { .figure { order: -1; justify-content: flex-start; } }
+  .photo-frame { position: relative; width: min(360px, 100%); }
+  .photo-card { background: var(--card); border: 1px solid var(--line-soft); border-radius: 4px; overflow: hidden; }
+  .photo-tab { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--line-soft); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); }
+  .photo-tab .tab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); }
+  .photo-media { position: relative; background: var(--soft); aspect-ratio: 4 / 5; overflow: hidden; }
+  .photo-media img { width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%); mask-image: linear-gradient(to bottom, #000 84%, transparent 100%); }
+  .img-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--mut); padding: 20px; text-align: center; }
+  .sticker { position: absolute; top: -16px; right: -18px; z-index: 3; background: var(--acc); color: #fff; border-radius: 4px 4px 4px 0; padding: 9px 15px; font-size: 14px; font-weight: 700; transform: rotate(5deg); animation: bob 3.4s ease-in-out infinite; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36); }
+  .sticker::after { content: " 👀"; }
+  @media (max-width: 640px) { .sticker { right: 12px; top: -14px; font-size: 13px; padding: 7px 12px; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(5deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+  footer.mini-foot { border-top: 1px solid var(--line-soft); padding: 24px 0; font-size: 13.5px; color: var(--mut); }
+  footer.mini-foot .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
+  .foot-links { display: flex; align-items: center; gap: 24px; }
+  .foot-links a { position: relative; color: var(--ink); font-weight: 500; transition: color 0.25s var(--ease); }
+  .foot-links a:hover { color: var(--acc); }
+  .hero-enter { opacity: 0; transform: translateY(16px); animation: heroIn 0.75s var(--ease) forwards; }
+  .hero-enter.d1 { animation-delay: 0.06s; }
+  .hero-enter.d2 { animation-delay: 0.14s; }
+  .hero-enter.d3 { animation-delay: 0.22s; }
+  .hero-enter.d4 { animation-delay: 0.3s; }
+  @keyframes heroIn { to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .hero-enter, .sticker { opacity: 1 !important; transform: none !important; animation: none !important; } *, *::before, *::after { transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+<header class="site-header" id="nav">
+  <div class="header-inner">
+    <a class="brand" href="https://uxuiangelina.github.io/portfolio/index.html">
+      <img src="https://uxuiangelina.github.io/portfolio/files/logo.svg" alt="" width="22" height="22">
+      <span>Angelina Masalova</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="https://uxuiangelina.github.io/portfolio/cases.html">Cases</a>
+      <a href="https://uxuiangelina.github.io/portfolio/about.html">About</a>
+      <a href="https://uxuiangelina.github.io/portfolio/files/Angelina_Masalova_CV.pdf" download>Download CV</a>
+    </nav>
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+      <span></span>
+    </button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <a class="mm-link" href="https://uxuiangelina.github.io/portfolio/cases.html">Cases</a>
+  <a class="mm-link" href="https://uxuiangelina.github.io/portfolio/about.html">About</a>
+  <a class="mm-link" href="https://uxuiangelina.github.io/portfolio/files/Angelina_Masalova_CV.pdf" download>Download CV</a>
+  <div class="mm-contacts">
+    <a href="https://t.me/uxuiangelina">Telegram ↗</a>
+    <a href="mailto:uxuiangelina@yandex.ru">uxuiangelina@yandex.ru</a>
+    <a href="https://wa.me/79996941608">WhatsApp ↗</a>
+  </div>
+</div>
+<main>
+  <div class="wrap layout">
+    <div class="content">
+      <div class="eyebrow hero-enter">Error 404</div>
+      <div class="code hero-enter d1" aria-label="404">4<span class="acc">0</span>4</div>
+      <h1 class="title hero-enter d2">This page does not exist</h1>
+      <p class="lead hero-enter d3">I haven’t vibe-coded it yet, check back later</p>
+      <div class="actions hero-enter d4">
+        <a href="https://uxuiangelina.github.io/portfolio/index.html" class="btn btn-primary">Home</a>
+        <a href="https://uxuiangelina.github.io/portfolio/cases.html" class="btn">View cases →</a>
+      </div>
+    </div>
+    <div class="figure hero-enter d2">
+      <div class="photo-frame">
+        <div class="sticker" aria-hidden="true">Oops!</div>
+        <div class="photo-card">
+          <div class="photo-tab"><span>404 · Page not found</span><span class="tab-dot" aria-hidden="true"></span></div>
+          <div class="photo-media"><img src="https://raw.githubusercontent.com/uxuiangelina/portfolio/main/images/404.jpeg" alt="Page not found" onerror="handleImgError(this)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="mini-foot">
+  <div class="wrap">
+    <span>© 2026 Angelina Masalova</span>
+    <div class="foot-links">
+      <a href="https://t.me/uxuiangelina">Telegram ↗</a>
+      <a href="mailto:uxuiangelina@yandex.ru">Email ↗</a>
+      <a href="https://wa.me/79996941608">WhatsApp ↗</a>
+    </div>
+  </div>
+</footer>
+<script>
+function handleImgError(el){ var p = el.parentNode; if (!p || p.querySelector('.img-fallback')) return; el.style.display = 'none'; var fb = document.createElement('div'); fb.className = 'img-fallback'; fb.textContent = 'The picture has wandered off too'; p.appendChild(fb); }
+
+(function(){
+  var navEl = document.getElementById('nav');
+  var bar = document.getElementById('scrollProgress');
+  function update(){
+    var y = window.scrollY;
+    if (navEl) navEl.classList.toggle('scrolled', y > 24);
+    if (bar) {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var p = h > 0 ? Math.min(1, Math.max(0, y / h)) : 0;
+      bar.style.transform = 'scaleX(' + p + ')';
+    }
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+(function(){
+  var navToggle = document.getElementById('navToggle');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (!navToggle || !mobileMenu) return;
+  function setOpen(isOpen){
+    mobileMenu.classList.toggle('open', isOpen);
+    mobileMenu.setAttribute('aria-hidden', String(!isOpen));
+    navToggle.classList.toggle('active', isOpen);
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+    document.body.classList.toggle('menu-open', isOpen);
+    document.documentElement.classList.toggle('menu-open', isOpen);
+  }
+  navToggle.addEventListener('click', function(){ setOpen(!mobileMenu.classList.contains('open')); });
+  mobileMenu.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ setOpen(false); }); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setOpen(false); });
+  window.addEventListener('resize', function(){ if (window.innerWidth > 760) setOpen(false); });
+})();
+
+</script>
+</body>
+</html>

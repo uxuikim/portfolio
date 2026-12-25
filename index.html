@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angelina Masalova — Senior UX/UI Designer</title>
+<meta name="description" content="I design fintech, B2B and internal systems, from complex logic to clear interfaces. Open to full-time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #101010; --soft: #171717; --card: #191919;
+    --ink: #f1f0ee; --mut: #a7a5a1; --acc: #f05a3f; --acc-soft: rgba(240, 90, 63, 0.14);
+    --line: rgba(241, 240, 238, 0.18); --line-soft: rgba(241, 240, 238, 0.1);
+    --wrap: 1200px; --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; overflow-x: clip; background: var(--paper); color: var(--ink); }
+  body { font-family: 'Manrope', system-ui, -apple-system, sans-serif; background: var(--paper); color: var(--ink); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  html.menu-open, body.menu-open { overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 32px; }
+  @media (max-width: 640px) { .wrap { padding: 0 20px; } }
+
+  .scroll-progress { position: fixed; top: 0; left: 0; width: 100%; height: 1.5px; background: var(--acc); transform-origin: left center; transform: scaleX(0); z-index: 200; pointer-events: none; }
+  header.site-header {
+    position: sticky; top: 0; z-index: 120;
+    background: rgba(16, 16, 16, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line-soft); transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+  }
+  header.site-header.scrolled { border-bottom-color: var(--line); background: rgba(16, 16, 16, 0.96); }
+  body.menu-open header.site-header {
+    background: #101010; backdrop-filter: none; -webkit-backdrop-filter: none;
+    border-bottom-color: rgba(241, 240, 238, 0.14); z-index: 10001;
+  }
+  .header-inner { max-width: var(--wrap); margin: 0 auto; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  @media (max-width: 640px) { .header-inner { padding: 15px 20px; } }
+  .brand { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+  .brand img { width: 22px; height: 22px; filter: brightness(0) invert(1); transition: transform 0.35s var(--ease); }
+  .brand:hover img { transform: rotate(-10deg) scale(1.06); }
+  .site-nav { display: flex; align-items: center; gap: 32px; }
+  .site-nav a { position: relative; font-size: 14px; font-weight: 500; color: var(--mut); padding: 4px 0; transition: color 0.25s var(--ease); }
+  .site-nav a::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--acc); transform: scaleX(0); transform-origin: left center; transition: transform 0.35s var(--ease); }
+  .site-nav a:hover, .site-nav a.is-current { color: var(--ink); }
+  .site-nav a.is-current { color: var(--acc); }
+  .site-nav a:hover::after, .site-nav a.is-current::after { transform: scaleX(1); }
+  .nav-toggle {
+    display: none; width: 40px; height: 40px; border-radius: 4px; border: 1px solid var(--line); background: transparent;
+    align-items: center; justify-content: center; cursor: pointer; position: relative; z-index: 10002; transition: border-color 0.25s var(--ease);
+  }
+  .nav-toggle:hover { border-color: var(--ink); }
+  .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after { display: block; width: 16px; height: 1.5px; background: var(--ink); position: relative; transition: transform 0.3s var(--ease), opacity 0.2s ease, top 0.3s var(--ease); }
+  .nav-toggle span::before, .nav-toggle span::after { content: ''; position: absolute; left: 0; }
+  .nav-toggle span::before { top: -5px; }
+  .nav-toggle span::after { top: 5px; }
+  .nav-toggle.active span { background: transparent; }
+  .nav-toggle.active span::before { top: 0; transform: rotate(45deg); }
+  .nav-toggle.active span::after { top: 0; transform: rotate(-45deg); }
+  @media (max-width: 760px) { .site-nav { display: none; } .nav-toggle { display: inline-flex; } }
+  .mobile-menu {
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0;
+    width: 100vw; height: 100vh; height: 100dvh; z-index: 9999;
+    background: #101010; background-color: #101010;
+    display: flex; flex-direction: column; justify-content: center; gap: 24px;
+    padding: 96px 24px 48px; overflow-y: auto;
+    opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-10px);
+    transition: opacity 0.32s var(--ease), visibility 0.32s var(--ease), transform 0.32s var(--ease);
+  }
+  .mobile-menu.open { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+  .mobile-menu .mm-link { font-size: clamp(28px, 8vw, 40px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.1; color: var(--ink); border-bottom: 1px solid var(--line-soft); padding-bottom: 16px; transition: color 0.25s var(--ease), padding-left 0.25s var(--ease); }
+  .mobile-menu .mm-link.is-current, .mobile-menu .mm-link:hover { color: var(--acc); padding-left: 8px; }
+  .mm-contacts { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: 14px; color: var(--mut); }
+  .mm-contacts a:hover { color: var(--ink); }
+
+  /* ===== Hero ===== */
+  .hero { padding: clamp(56px, 9vh, 112px) 0 64px; }
+  .status-line { display: inline-flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--mut); margin-bottom: 30px; flex-wrap: wrap; }
+  .status-line::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--acc); flex: 0 0 auto; animation: pulse 2.4s ease-in-out infinite; }
+  .status-line span { color: rgba(241, 240, 238, 0.35); }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  h1.hero-title { font-size: clamp(52px, 11.2vw, 156px); font-weight: 500; letter-spacing: -0.068em; line-height: 0.86; text-transform: uppercase; color: var(--ink); }
+  h1.hero-title span { display: block; margin-left: min(11vw, 128px); font-size: 0.56em; letter-spacing: -0.055em; color: var(--ink); margin-top: 0.14em; }
+  @media (max-width: 640px) { h1.hero-title span { margin-left: 0; font-size: 0.46em; } }
+  .hero-intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 36px; flex-wrap: wrap; margin-top: 48px; }
+  .hero-intro p { max-width: 44ch; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.5; color: #c4c1be; }
+  .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 32px; margin-top: 72px; padding-top: 32px; border-top: 1px solid var(--line-soft); }
+  @media (max-width: 760px) { .nums { grid-template-columns: 1fr 1fr; margin-top: 52px; } }
+  .nums b { display: block; font-size: clamp(34px, 4.4vw, 58px); font-weight: 500; letter-spacing: -0.055em; line-height: 1; color: var(--ink); margin-bottom: 10px; }
+  .nums span { display: block; font-size: 13.5px; line-height: 1.45; color: var(--mut); max-width: 24ch; }
+
+  /* ===== Dual-row tilted clickable marquee wall ===== */
+  .wall-wrap { overflow: hidden; padding: 64px 0 96px; }
+  .wall-tilt { margin: 0 -8%; transform: rotate(-4deg); display: flex; flex-direction: column; gap: 20px; }
+  .wall-row { display: flex; gap: 20px; padding-right: 20px; width: max-content; will-change: transform; animation: marqL 22s linear infinite; }
+  .wall-row.rev { animation-name: marqR; animation-duration: 26s; }
+  .wall-row:hover, .wall-row:focus-within { animation-play-state: paused; }
+  .wall-card {
+    position: relative; flex: 0 0 auto; width: 404px; height: 268px;
+    border-radius: 6px; overflow: hidden; border: 1px solid rgba(241, 240, 238, 0.15);
+    background: var(--card); display: block;
+    transition: transform 0.3s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
+  .wall-card:hover, .wall-card:focus-visible {
+    transform: translateY(-4px); border-color: var(--acc);
+    box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.85);
+  }
+  .wall-card img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.88); transition: transform 0.5s var(--ease), filter 0.3s ease; }
+  .wall-card:hover img, .wall-card:focus-visible img { transform: scale(1.05); filter: saturate(1); }
+  .wall-overlay {
+    pointer-events: none; position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: flex-end; padding: 20px;
+    background: linear-gradient(to top, rgba(16, 16, 16, 0.92), rgba(16, 16, 16, 0.3) 55%, transparent);
+    opacity: 0; transition: opacity 0.25s ease;
+  }
+  .wall-card:hover .wall-overlay, .wall-card:focus-visible .wall-overlay { opacity: 1; }
+  .wall-tag { font-size: 12px; font-weight: 500; color: var(--acc); }
+  .wall-meta { margin-top: 4px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .wall-name { font-size: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wall-arrow {
+    flex: 0 0 auto; width: 32px; height: 32px; border-radius: 999px;
+    background: var(--acc); color: #101010;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; transition: transform 0.25s var(--ease);
+  }
+  .wall-card:hover .wall-arrow { transform: translate(2px, -2px); }
+  @media (max-width: 760px) {
+    .wall-wrap { padding: 40px 0 64px; }
+    .wall-tilt { gap: 14px; }
+    .wall-row { gap: 14px; padding-right: 14px; }
+    .wall-card { width: 240px; height: 160px; }
+    .wall-overlay { padding: 14px; }
+    .wall-name { font-size: 14px; }
+    .wall-arrow { width: 28px; height: 28px; font-size: 13px; }
+  }
+  @keyframes marqL { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+  @keyframes marqR { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+
+  /* ===== Sticky overlapping "card index" case stack ===== */
+  section.work { padding: 64px 0 112px; }
+  .sec-head { margin-bottom: 48px; }
+  .sec-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--acc); margin-bottom: 14px; }
+  .sec-eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); }
+  h2.sec-title { font-size: clamp(32px, 5vw, 62px); font-weight: 500; letter-spacing: -0.048em; line-height: 0.96; text-transform: uppercase; color: var(--ink); }
+  .stack { position: relative; padding-bottom: 40px; }
+  .folder-card {
+    position: sticky; display: block; background: var(--card);
+    border: 1px solid var(--line); border-radius: 4px;
+    margin-bottom: 28px; box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.48);
+    transition: border-color 0.25s var(--ease);
+  }
+  .folder-card:nth-child(1) { top: 84px; z-index: 1; }
+  .folder-card:nth-child(2) { top: 132px; z-index: 2; }
+  .folder-card:nth-child(3) { top: 180px; z-index: 3; }
+  .folder-card:hover { border-color: var(--acc); }
+  .folder-tab {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 48px; padding: 0 24px; border-bottom: 1px solid var(--line-soft);
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut);
+    background: #1d1d1d; border-radius: 4px 4px 0 0;
+  }
+  .folder-tab .num { color: var(--acc); margin-right: 12px; }
+  .folder-tab .arrow { color: var(--acc); font-size: 16px; transition: transform 0.3s var(--ease); }
+  .folder-card:hover .folder-tab .arrow { transform: translate(3px, -3px); }
+  .folder-body { display: grid; grid-template-columns: 5fr 7fr; gap: 40px; padding: clamp(24px, 3.6vw, 44px); align-items: center; }
+  .folder-text h3 { font-size: clamp(22px, 2.7vw, 34px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.15; margin-bottom: 14px; color: var(--ink); transition: color 0.25s var(--ease); }
+  .folder-card:hover .folder-text h3 { color: var(--acc); }
+  .folder-text p { font-size: 15px; line-height: 1.55; color: var(--mut); max-width: 44ch; }
+  .folder-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 2px; border: 1px solid var(--line); color: var(--mut); }
+  .tag.acc { border-color: rgba(240, 90, 63, 0.42); background: var(--acc-soft); color: var(--acc); }
+  .folder-stats { display: flex; gap: 36px; margin: 28px 0 24px; }
+  .folder-stats dt { font-size: 32px; font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; color: var(--acc); }
+  .folder-stats dd { font-size: 13px; color: var(--mut); margin-top: 4px; }
+  .folder-cta { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .folder-card:hover .folder-cta { color: var(--acc); }
+  .folder-media { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: var(--soft); border: 1px solid var(--line-soft); }
+  .folder-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+  .folder-card:hover .folder-media img { transform: scale(1.03); }
+  @media (max-width: 820px) {
+    .folder-card:nth-child(1) { top: 76px; }
+    .folder-card:nth-child(2) { top: 124px; }
+    .folder-card:nth-child(3) { top: 172px; }
+    .folder-body { grid-template-columns: 1fr; gap: 24px; }
+    .folder-media { order: -1; aspect-ratio: 16 / 10; }
+  }
+  .stack-more { display: flex; justify-content: center; margin-top: 28px; }
+
+  /* ===== Sections ===== */
+  section.band { padding: 104px 0; border-top: 1px solid var(--line-soft); }
+  section.band.soft { background: var(--soft); }
+  @media (max-width: 640px) { section.band { padding: 72px 0; } }
+  .about-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center; }
+  @media (max-width: 820px) { .about-grid { grid-template-columns: 1fr; gap: 36px; } }
+  .about-photo { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; border: 1px solid var(--line-soft); background: var(--card); }
+  .about-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+  .about-text p { font-size: clamp(16px, 1.5vw, 19px); line-height: 1.58; color: #c9c6c1; max-width: 48ch; margin-bottom: 18px; }
+  .link-acc { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-weight: 600; color: var(--acc); font-size: 15px; transition: transform 0.25s var(--ease); }
+  .link-acc:hover { transform: translateX(4px); }
+  .exp-row { display: grid; grid-template-columns: 2fr 4fr 6fr; gap: 16px 32px; padding: 30px 0; border-top: 1px solid var(--line-soft); align-items: baseline; }
+  .exp-row:last-child { border-bottom: 1px solid var(--line-soft); }
+  .exp-row .date { font-size: 13px; color: var(--acc); font-weight: 600; }
+  .exp-row h3 { font-size: 20px; font-weight: 500; letter-spacing: -0.025em; color: var(--ink); }
+  .exp-row p { font-size: 14.5px; color: var(--mut); line-height: 1.55; }
+  @media (max-width: 780px) { .exp-row { grid-template-columns: 1fr; gap: 8px; padding: 24px 0; } }
+  .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+  .bento-card { grid-column: span 2; background: var(--card); border: 1px solid var(--line-soft); border-radius: 4px; padding: 30px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; transition: border-color 0.25s var(--ease), transform 0.3s var(--ease); }
+  .bento-card:hover { border-color: var(--acc); transform: translateY(-3px); }
+  .bento-card.wide { grid-column: span 3; }
+  .bento-card h3 { font-size: 24px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); }
+  .bento-card p { font-size: 14.5px; color: var(--mut); line-height: 1.55; }
+  @media (max-width: 820px) { .bento { grid-template-columns: 1fr; } .bento-card, .bento-card.wide { grid-column: auto; min-height: 0; } }
+  .awards-grid { display: grid; grid-template-columns: 4fr 8fr; gap: 56px; align-items: start; }
+  @media (max-width: 860px) { .awards-grid { grid-template-columns: 1fr; gap: 36px; } }
+  .awards-num { font-size: clamp(96px, 16vw, 200px); font-weight: 500; letter-spacing: -0.06em; line-height: 0.85; color: var(--acc); }
+  .awards-caption { font-size: 24px; font-weight: 500; letter-spacing: -0.03em; margin-top: 12px; color: var(--ink); }
+  .awards-list { list-style: none; border-top: 1px solid var(--line-soft); }
+  .awards-list li { display: flex; align-items: flex-start; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line-soft); }
+  .awards-list img { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; flex: 0 0 auto; background: var(--card); }
+  .awards-list strong { display: block; font-size: 15.5px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .awards-list span { font-size: 13.5px; color: var(--mut); }
+  .recs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 820px) { .recs { grid-template-columns: 1fr; } }
+  .rec-card { display: flex; align-items: center; gap: 16px; padding: 24px; background: var(--card); border: 1px solid var(--line-soft); border-radius: 4px; transition: border-color 0.25s var(--ease), transform 0.3s var(--ease); }
+  .rec-card:hover { border-color: var(--acc); transform: translateY(-3px); }
+  .rec-card img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+  .rec-card b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .rec-card span { display: block; font-size: 13px; color: var(--mut); margin-top: 2px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 24px; border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; border: 1px solid var(--line); color: var(--ink); background: transparent; cursor: pointer; transition: transform 0.3s var(--ease), background 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease); }
+  .btn:hover { transform: translateY(-2px); border-color: var(--acc); background: var(--acc); color: #fff; }
+  .btn-primary { background: var(--ink); border-color: var(--ink); color: #101010; }
+  .btn-primary:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .btn-light-primary { background: #101010; border-color: #101010; color: #f1f0ee; }
+  .btn-light-primary:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .btn-light-ghost { background: transparent; border-color: rgba(16, 16, 16, 0.24); color: #101010; }
+  .btn-light-ghost:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+  footer.end { position: relative; z-index: 1; background: #f1f0ee; color: #101010; padding: 104px 0 40px; }
+  footer.end .w { max-width: var(--wrap); margin: 0 auto; padding: 0 32px; }
+  @media (max-width: 640px) { footer.end { padding: 80px 0 32px; } footer.end .w { padding: 0 20px; } }
+  footer.end h2 { font-size: clamp(32px, 5vw, 58px); font-weight: 500; letter-spacing: -0.045em; line-height: 1; text-transform: uppercase; color: #101010; margin-bottom: 18px; }
+  footer.end p { font-size: 17px; line-height: 1.55; color: #5e5b57; max-width: 48ch; margin-bottom: 32px; }
+  footer.end .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 84px; padding-top: 24px; border-top: 1px solid rgba(16, 16, 16, 0.14); font-size: 13.5px; color: #68645f; }
+  .foot-links { display: flex; align-items: center; gap: 24px; }
+  .link-hover-dark { position: relative; color: #101010; font-weight: 600; transition: color 0.25s var(--ease); }
+  .link-hover-dark::after { content: ''; position: absolute; left: 0; bottom: -2px; width: 100%; height: 1px; background: var(--acc); transform: scaleX(0); transform-origin: left center; transition: transform 0.3s var(--ease); }
+  .link-hover-dark:hover { color: var(--acc); }
+  .link-hover-dark:hover::after { transform: scaleX(1); }
+
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+  .reveal.is-visible { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .wall-row, .status-line::before { animation: none !important; }
+    .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+<header class="site-header" id="nav">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <img src="files/logo.svg" alt="" width="22" height="22">
+      <span>Angelina Masalova</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="cases.html">Cases</a>
+      <a href="about.html">About</a>
+      <a href="files/Angelina_Masalova_CV.pdf" download>Download CV</a>
+    </nav>
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+      <span></span>
+    </button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <a class="mm-link" href="cases.html">Cases</a>
+  <a class="mm-link" href="about.html">About</a>
+  <a class="mm-link" href="files/Angelina_Masalova_CV.pdf" download>Download CV</a>
+  <div class="mm-contacts">
+    <a href="https://t.me/uxuiangelina">Telegram ↗</a>
+    <a href="mailto:uxuiangelina@yandex.ru">uxuiangelina@yandex.ru</a>
+    <a href="https://wa.me/79996941608">WhatsApp ↗</a>
+  </div>
+</div>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="status-line">Open to offers <span>·</span> available one week after an offer</div>
+      <h1 class="hero-title">Angelina<span>Senior UX/UI Designer</span></h1>
+      <div class="hero-intro">
+        <p>I design fintech, B2B and internal systems, from complex logic to clear interfaces. Open to full-time.</p>
+        <div class="hero-btns">
+          <a class="btn btn-primary" href="#work">View cases</a>
+          <a class="btn" href="https://t.me/uxuiangelina">Message on Telegram</a>
+        </div>
+      </div>
+      <div class="nums">
+        <div><b>+17%</b><span>conversion after an agency website redesign</span></div>
+        <div><b>×2</b><span>faster mockup assembly with a design system</span></div>
+        <div><b>5</b><span>designers in the team I lead</span></div>
+        <div><b>100+</b><span>screens in a fintech service designed from scratch</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wall-wrap" aria-label="Project screenshots: click any to open the case">
+    <div class="wall-tilt">
+      <div class="wall-row">
+        <a class="wall-card" href="cases/fintech.html" aria-label="Open case: P2P lending service"><img src="images/fintech/fintech15.jpg" alt="P2P fintech service interface: deal screen"><span class="wall-overlay"><span class="wall-tag">Fintech</span><span class="wall-meta"><span class="wall-name">P2P lending service</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/construct.html" aria-label="Open case: B2B special machinery"><img src="images/construct/construct07.jpg" alt="B2B special machinery catalog and configurator"><span class="wall-overlay"><span class="wall-tag">E-commerce</span><span class="wall-meta"><span class="wall-name">B2B special machinery</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/zebra.html" aria-label="Open case: Zebra terminals"><img src="images/zebra/zebra1.jpg" alt="App for Zebra terminals: warehouse and delivery"><span class="wall-overlay"><span class="wall-tag">Logistics</span><span class="wall-meta"><span class="wall-name">Zebra terminals</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/fintech.html" aria-label="Open case: P2P lending service"><img src="images/fintech/fintech12.jpg" alt="P2P fintech service interface: verification and statuses"><span class="wall-overlay"><span class="wall-tag">Fintech</span><span class="wall-meta"><span class="wall-name">P2P lending service</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/fintech.html" aria-label="Open case: P2P lending service" tabindex="-1"><img src="images/fintech/fintech15.jpg" alt=""><span class="wall-overlay"><span class="wall-tag">Fintech</span><span class="wall-meta"><span class="wall-name">P2P lending service</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/construct.html" aria-label="Open case: B2B special machinery" tabindex="-1"><img src="images/construct/construct07.jpg" alt=""><span class="wall-overlay"><span class="wall-tag">E-commerce</span><span class="wall-meta"><span class="wall-name">B2B special machinery</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/zebra.html" aria-label="Open case: Zebra terminals" tabindex="-1"><img src="images/zebra/zebra1.jpg" alt=""><span class="wall-overlay"><span class="wall-tag">Logistics</span><span class="wall-meta"><span class="wall-name">Zebra terminals</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/fintech.html" aria-label="Open case: P2P lending service" tabindex="-1"><img src="images/fintech/fintech12.jpg" alt=""><span class="wall-overlay"><span class="wall-tag">Fintech</span><span class="wall-meta"><span class="wall-name">P2P lending service</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+      </div>
+      <div class="wall-row rev">
+        <a class="wall-card" href="cases/care.html" aria-label="Open case: Family health clinic"><img src="images/care/care1.jpg" alt="Website of a multidisciplinary family health clinic"><span class="wall-overlay"><span class="wall-tag">Healthcare</span><span class="wall-meta"><span class="wall-name">Family health clinic</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/fintech.html" aria-label="Open case: P2P lending service"><img src="images/fintech/fintech14.jpg" alt="Mobile lending app: agreement and money transfer"><span class="wall-overlay"><span class="wall-tag">Fintech</span><span class="wall-meta"><span class="wall-name">P2P lending service</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/construct.html" aria-label="Open case: B2B special machinery"><img src="images/construct/construct010.jpg" alt="User account and compatible equipment selection"><span class="wall-overlay"><span class="wall-tag">E-commerce</span><span class="wall-meta"><span class="wall-name">B2B special machinery</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/zebra.html" aria-label="Open case: Zebra terminals"><img src="images/zebra/zebra11.jpg" alt="IMEI scanning and verification screen in a warehouse"><span class="wall-overlay"><span class="wall-tag">Logistics</span><span class="wall-meta"><span class="wall-name">Zebra terminals</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/care.html" aria-label="Open case: Family health clinic" tabindex="-1"><img src="images/care/care1.jpg" alt=""><span class="wall-overlay"><span class="wall-tag">Healthcare</span><span class="wall-meta"><span class="wall-name">Family health clinic</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/fintech.html" aria-label="Open case: P2P lending service" tabindex="-1"><img src="images/fintech/fintech14.jpg" alt=""><span class="wall-overlay"><span class="wall-tag">Fintech</span><span class="wall-meta"><span class="wall-name">P2P lending service</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/construct.html" aria-label="Open case: B2B special machinery" tabindex="-1"><img src="images/construct/construct010.jpg" alt=""><span class="wall-overlay"><span class="wall-tag">E-commerce</span><span class="wall-meta"><span class="wall-name">B2B special machinery</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+        <a class="wall-card" href="cases/zebra.html" aria-label="Open case: Zebra terminals" tabindex="-1"><img src="images/zebra/zebra11.jpg" alt=""><span class="wall-overlay"><span class="wall-tag">Logistics</span><span class="wall-meta"><span class="wall-name">Zebra terminals</span><span class="wall-arrow" aria-hidden="true">↗</span></span></span></a>
+      </div>
+    </div>
+  </div>
+
+  <section class="work" id="work">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-eyebrow">Selected projects</div>
+        <h2 class="sec-title">Cases</h2>
+      </div>
+      <div class="stack">
+        <a class="folder-card" href="cases/fintech.html">
+          <div class="folder-tab"><span><span class="num">01</span>Fintech · iOS and Android</span><span class="arrow">↗</span></div>
+          <div class="folder-body">
+            <div class="folder-text">
+              <h3>Turned a legal loan model into a clear deal</h3>
+              <p>A P2P service from scratch: statuses, verification, agreement and money transfer.</p>
+              <div class="folder-tags"><span class="tag acc">Product design</span><span class="tag">Fintech</span><span class="tag">Mobile App</span></div>
+              <dl class="folder-stats"><div><dt>100+</dt><dd>screens</dd></div><div><dt>2</dt><dd>platforms</dd></div></dl>
+              <span class="folder-cta">Read case →</span>
+            </div>
+            <div class="folder-media"><img src="images/fintech/fintech1.jpg" alt="P2P fintech service"></div>
+          </div>
+        </a>
+        <a class="folder-card" href="cases/construct.html">
+          <div class="folder-tab"><span><span class="num">02</span>B2B · E-commerce</span><span class="arrow">↗</span></div>
+          <div class="folder-body">
+            <div class="folder-text">
+              <h3>Moved machinery selection from the sales manager into the interface</h3>
+              <p>Catalog, compatible equipment configurator and user account.</p>
+              <div class="folder-tags"><span class="tag acc">UX/UI Design</span><span class="tag">B2B</span><span class="tag">Website</span></div>
+              <dl class="folder-stats"><div><dt>1,5</dt><dd>months to launch</dd></div><div><dt>4</dt><dd>user journeys</dd></div></dl>
+              <span class="folder-cta">Read case →</span>
+            </div>
+            <div class="folder-media"><img src="images/construct/construct1.jpg" alt="Construction machinery online store"></div>
+          </div>
+        </a>
+        <a class="folder-card" href="cases/zebra.html">
+          <div class="folder-tab"><span><span class="num">03</span>Logistics · Android</span><span class="arrow">↗</span></div>
+          <div class="folder-body">
+            <div class="folder-text">
+              <h3>Connected warehouse and delivery in one workflow</h3>
+              <p>An app for Zebra terminals: order picking, scanning, IMEI checks.</p>
+              <div class="folder-tags"><span class="tag acc">UX/UI Design</span><span class="tag">Logistics</span><span class="tag">Zebra handheld</span></div>
+              <dl class="folder-stats"><div><dt>2</dt><dd>roles: warehouse and courier</dd></div><div><dt>0→1</dt><dd>from scratch</dd></div></dl>
+              <span class="folder-cta">Read case →</span>
+            </div>
+            <div class="folder-media"><img src="images/zebra/zebra1.jpg" alt="Logistics app for Zebra handhelds"></div>
+          </div>
+        </a>
+      </div>
+      <div class="stack-more">
+        <a class="btn" href="cases.html">All cases →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap about-grid reveal">
+      <div class="about-photo"><img src="images/angelina2.jpg" alt="Angelina Masalova" loading="lazy"></div>
+      <div class="about-text">
+        <div class="sec-eyebrow">My approach</div>
+        <h2 class="sec-title" style="margin-bottom:24px;">I start by understanding the problem</h2>
+        <p>I like getting to the heart of things and finding a solution that works for the business and the user, not one that only looks good.</p>
+        <p>I enjoy order in complex tasks and clear communication. Open to relocation.</p>
+        <a class="link-acc" href="about.html">More about me →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band soft">
+    <div class="wrap reveal">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Career</div>
+        <h2 class="sec-title">Experience</h2>
+      </div>
+      <div class="exp-row"><span class="date">2025 — present</span><h3>Senior UX/UI Designer, Efimov</h3><p>Fintech from scratch and a design system for four agency business lines. I lead a team of 5 designers.</p></div>
+      <div class="exp-row"><span class="date">2023 — 2025</span><h3>UX/UI Designer, Rocket Business</h3><p>Corporate websites and products. Agency website redesign: conversion +17%, bounce rate −14%.</p></div>
+      <div class="exp-row"><span class="date">2021 — 2023</span><h3>Web Designer, UMK</h3><p>CRM, real estate services and internal products.</p></div>
+      <div class="exp-row"><span class="date">2017 — 2021</span><h3>Graphic Designer, freelance</h3><p>Branding, advertising and digital materials.</p></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap reveal">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Skills</div>
+        <h2 class="sec-title">What I do</h2>
+      </div>
+      <div class="bento">
+        <div class="bento-card wide"><h3>Research</h3><p>Interviews, surveys, UX audits, competitor analysis</p></div>
+        <div class="bento-card wide"><h3>Product design</h3><p>Information architecture, user flows, prototypes, service design</p></div>
+        <div class="bento-card"><h3>Interfaces</h3><p>UI, design systems, responsive design, accessibility</p></div>
+        <div class="bento-card"><h3>Testing and launch</h3><p>Usability and A/B testing, developer handoff, AI tools</p></div>
+        <div class="bento-card"><h3>Team</h3><p>Design reviews, workshops, mentoring, stakeholder management</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band soft">
+    <div class="wrap awards-grid reveal">
+      <div>
+        <div class="awards-num">9</div>
+        <div class="awards-caption">project awards</div>
+        <a class="link-acc" style="margin-top:20px;" href="about.html#awards">All awards →</a>
+      </div>
+      <ul class="awards-list"><li><img src="images/wda.jpg" alt="" loading="lazy"><div><strong>WDA</strong><span>SEO / Service Promotion, 1st place, 2025: redesign to optimize a premium portfolio</span></div></li><li><img src="images/runet.jpg" alt="" loading="lazy"><div><strong>Runet Rating</strong><span>Website and web service development, 2026</span></div></li><li><img src="images/wda.jpg" alt="" loading="lazy"><div><strong>WDA</strong><span>Services, 1st place, 2024: Rocket Business corporate website</span></div></li><li><img src="images/runet.jpg" alt="" loading="lazy"><div><strong>Runet Rating</strong><span>Design and digital products, 8th place, 2026</span></div></li><li><img src="images/wda.jpg" alt="" loading="lazy"><div><strong>WDA</strong><span>Websites / Services, 2nd place, 2025: Rocket Dev technical division website</span></div></li><li><img src="images/runet.jpg" alt="" loading="lazy"><div><strong>Runet Rating</strong><span>Simple online stores, 5th place, 2026</span></div></li><li><img src="images/wda.jpg" alt="" loading="lazy"><div><strong>WDA</strong><span>Digitalization and Transformation / Corporate Portals, 1st place, 2025: “Rocket Spasibo” chatbot</span></div></li><li><img src="images/runet.jpg" alt="" loading="lazy"><div><strong>Runet Rating</strong><span>Portals and web services, 15th place, 2026</span></div></li><li><img src="images/wda.jpg" alt="" loading="lazy"><div><strong>WDA</strong><span>Digitalization and Transformation / Corporate Portals, 2nd place, 2024: “Nash Monitor”</span></div></li></ul>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap reveal">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Ask my colleagues</div>
+        <h2 class="sec-title">Who can recommend me</h2>
+      </div>
+      <div class="recs">
+        <a class="rec-card" href="https://t.me/bogdanova_e"><img src="images/be.jpg" alt="Elizaveta Bogdanova" loading="lazy"><div><b>Elizaveta Bogdanova</b><span>CTO, Rocket Business</span></div></a>
+        <a class="rec-card" href="https://t.me/kasyanenko_v"><img src="images/kv.jpg" alt="Vladislav Kasyanenko" loading="lazy"><div><b>Vladislav Kasyanenko</b><span>Art Director, Efimov</span></div></a>
+        <a class="rec-card" href="https://t.me/kim_v"><img src="images/vk.jpg" alt="Vladislav Kim" loading="lazy"><div><b>Vladislav Kim</b><span>Project Manager, UMK</span></div></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="end">
+  <div class="w">
+    <h2>Shall we discuss your project?</h2>
+    <p>I reply within a couple of hours. Open to full-time, contract and one-off projects.</p>
+    <div class="btns">
+      <a class="btn btn-light-primary" href="https://t.me/uxuiangelina">Message on Telegram</a>
+      <a class="btn btn-light-ghost" href="mailto:uxuiangelina@yandex.ru">Email me</a>
+    </div>
+    <div class="foot">
+      <span>© 2026 Angelina Masalova</span>
+      <div class="foot-links">
+        <a class="link-hover-dark" href="https://t.me/uxuiangelina">Telegram ↗</a>
+        <a class="link-hover-dark" href="https://wa.me/79996941608">WhatsApp ↗</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  var nodes = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    nodes.forEach(function(el){ el.classList.add('is-visible'); }); return;
+  }
+  var io = new IntersectionObserver(function(entries, obs){
+    entries.forEach(function(entry){ if (entry.isIntersecting) { entry.target.classList.add('is-visible'); obs.unobserve(entry.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  nodes.forEach(function(el){ io.observe(el); });
+})();
+
+(function(){
+  var navEl = document.getElementById('nav');
+  var bar = document.getElementById('scrollProgress');
+  function update(){
+    var y = window.scrollY;
+    if (navEl) navEl.classList.toggle('scrolled', y > 24);
+    if (bar) {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var p = h > 0 ? Math.min(1, Math.max(0, y / h)) : 0;
+      bar.style.transform = 'scaleX(' + p + ')';
+    }
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+(function(){
+  var navToggle = document.getElementById('navToggle');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (!navToggle || !mobileMenu) return;
+  function setOpen(isOpen){
+    mobileMenu.classList.toggle('open', isOpen);
+    mobileMenu.setAttribute('aria-hidden', String(!isOpen));
+    navToggle.classList.toggle('active', isOpen);
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+    document.body.classList.toggle('menu-open', isOpen);
+    document.documentElement.classList.toggle('menu-open', isOpen);
+  }
+  navToggle.addEventListener('click', function(){ setOpen(!mobileMenu.classList.contains('open')); });
+  mobileMenu.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ setOpen(false); }); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setOpen(false); });
+  window.addEventListener('resize', function(){ if (window.innerWidth > 760) setOpen(false); });
+})();
+
+</script>
+</body>
+</html>
